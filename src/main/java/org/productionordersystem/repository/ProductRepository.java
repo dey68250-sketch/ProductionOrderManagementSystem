@@ -1,9 +1,7 @@
 package org.productionordersystem.repository;
 
-import jakarta.persistence.LockModeType;
 import org.productionordersystem.entity.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -11,8 +9,12 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface ProductRepository extends JpaRepository<Product,Long> {
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT p FROM Product p WHERE p.id = :id")
+public interface ProductRepository extends JpaRepository<Product, Long> {
+
+    @Query(value = """
+        SELECT * FROM products
+        WHERE id = :id
+        FOR UPDATE
+        """, nativeQuery = true)
     Optional<Product> findByIdForUpdate(@Param("id") Long id);
 }
